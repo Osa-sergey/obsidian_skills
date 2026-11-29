@@ -83,7 +83,6 @@ near one), not silently skipped.
   open it.
 - It doesn't add semantic neighbors ("notes about a similar topic with no
   link between them") — this is structural graph traversal only. If the
-  user wants topically-related notes that aren't linked yet, that's a
-  separate `obsidian-search` query or a job for the future
-  `obsidian-semantic-search` skill (not built yet in this project).
+  user wants topically-related notes that aren't linked yet, use
+  `obsidian-search`, `obsidian-semantic-search`, or `obsidian-retrieve`.
 - It doesn't write anything to the vault.

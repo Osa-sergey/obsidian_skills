@@ -92,6 +92,7 @@ explicit follow-up - there isn't one built in this project yet).
   you've decided.
 - It doesn't touch anything outside the exact section/block/frontmatter
   you targeted, even if the rest of the file looks stale too.
-- It doesn't call `obsidian-index-sync` (skill 18, not built) - every
-  `applied` result says so on stderr; pass that on rather than implying
-  the vault's search index now reflects the change.
+- It doesn't call `obsidian-index-sync` automatically - every `applied`
+  result prints `index_dirty` on stderr; run `obsidian-index-sync` on
+  the modified path or pass that flag on rather than implying the
+  vault's search index now reflects the change.

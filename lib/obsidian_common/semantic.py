@@ -21,7 +21,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import List, Optional
 
-from .embeddings import EmbeddingClient
+from .embeddings import EmbeddingClient, EmbeddingUnavailable
 from .profile import VaultProfile
 from . import vectorstore as vs
 
@@ -63,14 +63,18 @@ def search(
     degraded/incomplete result (spec 13's index_dirty rule), never
     silently return an empty match list that looks like "genuinely no
     hits"."""
+    if not profile.embeddings.enabled:
+        raise EmbeddingUnavailable("embeddings disabled in profile")
+    if not profile.vectorstore.enabled:
+        raise vs.VectorStoreUnavailable("vectorstore disabled in profile")
     embedder = EmbeddingClient(
         host=profile.embeddings.host, port=profile.embeddings.port,
         model=profile.embeddings.model, api_key=profile.embeddings.api_key,
         timeout=profile.embeddings.timeout,
     )
     query_vector = embedder.embed_one(query_text)
-    client = vs.get_client(profile)
-    hits = vs.query(client, profile, query_vector, limit=top_k, node_levels=node_levels, using=using)
+    with vs.open_client(profile) as client:
+        hits = vs.query(client, profile, query_vector, limit=top_k, node_levels=node_levels, using=using)
     return [_to_match(h, using) for h in hits]
 
 
@@ -80,6 +84,6 @@ def expand(profile: VaultProfile, node_ids: List[str]) -> List[RaptorMatch]:
     `child_ids` from a high-scoring match (progressive disclosure into a
     section's chunks) or `parent_id` (walk up to see the surrounding
     heading)."""
-    client = vs.get_client(profile)
-    hits = vs.get_by_ids(client, profile, node_ids)
+    with vs.open_client(profile) as client:
+        hits = vs.get_by_ids(client, profile, node_ids)
     return [_to_match(h, "none") for h in hits]

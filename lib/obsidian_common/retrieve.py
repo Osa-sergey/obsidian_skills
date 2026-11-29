@@ -101,6 +101,8 @@ def _run_semantic(profile: VaultProfile, queries: List[str], top_k: int) -> tupl
     """Returns (candidates_by_path, skip_reason)."""
     if not profile.embeddings.enabled:
         return {}, "embeddings disabled in profile"
+    if not profile.vectorstore.enabled:
+        return {}, "vectorstore disabled in profile"
     merged: Dict[str, Candidate] = {}
     try:
         for q in queries:
@@ -176,7 +178,7 @@ def build_candidate_set(
             if c.graph_distance is None or node.depth < c.graph_distance:
                 c.graph_distance = node.depth
                 c.graph_direction = node.direction
-            if "graph" not in c.reasons:
+            if not any(r.startswith("graph:") for r in c.reasons):
                 c.reasons.append(f"graph:{node.direction}")
 
     om_norm = _normalize({p: c.omnisearch_score for p, c in merged.items() if c.omnisearch_score is not None})

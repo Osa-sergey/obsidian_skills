@@ -103,6 +103,7 @@ without saying so isn't.
 - It doesn't place the new article into a MOC or wire up cross-links
   beyond what you pass via `--topics`/`--sources`/`--moc` on creation -
   that's `obsidian-link`/`obsidian-moc`.
-- It doesn't call `obsidian-index-sync` (skill 18, not built in this
-  project) - every applied write says so; say the same to the user rather
-  than implying search/semantic tools now see the new file.
+- It doesn't call `obsidian-index-sync` automatically - every applied
+  write prints `index_dirty` on stderr; run `obsidian-index-sync` on
+  the new file or report `index_dirty` to the user rather than implying
+  search/semantic tools now see the new file.

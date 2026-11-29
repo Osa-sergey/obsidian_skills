@@ -146,6 +146,13 @@ class LLMSummarizer:
         if buf:
             groups.append(buf)
 
+        if len(groups) == len(texts) and len(texts) > 1:
+            # Greedy packing put every item into its own singleton group
+            # (adjacent items each exceed max_input_tokens / 2). Recursing on
+            # singletons can loop forever if summaries stay above half the
+            # limit, so fall back to pairwise reduction for O(log N) termination.
+            groups = [texts[i : i + 2] for i in range(0, len(texts), 2)]
+
         group_summaries = [self.summarize(g) for g in groups]
         if len(group_summaries) == 1:
             return group_summaries[0]

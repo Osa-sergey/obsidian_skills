@@ -32,8 +32,9 @@ Two `VectorStoreConfig.mode` values (profile.py):
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Dict, List, Optional
+from typing import Dict, Iterator, List, Optional
 
 from qdrant_client import QdrantClient
 from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
@@ -94,6 +95,8 @@ def _get_collection_or_none(client: QdrantClient, name: str):
 
 def get_client(profile: VaultProfile) -> QdrantClient:
     vs = profile.vectorstore
+    if not vs.enabled:
+        raise VectorStoreUnavailable("vectorstore disabled in profile")
     try:
         if vs.mode == "local":
             return QdrantClient(path=str(profile.vector_store_path))
@@ -104,9 +107,24 @@ def get_client(profile: VaultProfile) -> QdrantClient:
         ) from exc
 
 
+@contextmanager
+def open_client(profile: VaultProfile) -> Iterator[QdrantClient]:
+    """Open a QdrantClient and always close it on exit (releases portalocker
+    in `mode == "local"` and the HTTP connection pool in `mode == "http"`)."""
+    client = get_client(profile)
+    try:
+        yield client
+    finally:
+        try:
+            client.close()
+        except Exception:
+            pass
+
+
 def ping(profile: VaultProfile) -> bool:
     try:
-        get_client(profile).get_collections()
+        with open_client(profile) as client:
+            client.get_collections()
         return True
     except Exception:
         return False
@@ -133,13 +151,16 @@ def ensure_collection(client: QdrantClient, profile: VaultProfile, dimension: in
                 "collection and resync every file), see ADR-0009."
             )
         return
-    client.create_collection(
-        collection_name=name,
-        vectors_config={
-            name_: VectorParams(size=dimension, distance=Distance.COSINE)
-            for name_ in VECTOR_NAMES
-        },
-    )
+    try:
+        client.create_collection(
+            collection_name=name,
+            vectors_config={
+                name_: VectorParams(size=dimension, distance=Distance.COSINE)
+                for name_ in VECTOR_NAMES
+            },
+        )
+    except (UnexpectedResponse, ResponseHandlingException) as exc:
+        raise VectorStoreUnavailable(f"create_collection {name!r} failed: {exc}") from exc
 
 
 def upsert_nodes(
@@ -175,12 +196,15 @@ def delete_by_source_path(client: QdrantClient, profile: VaultProfile, source_pa
     name = _collection_name(profile)
     if _get_collection_or_none(client, name) is None:
         return  # nothing indexed yet for this vault
-    client.delete(
-        collection_name=name,
-        points_selector=Filter(
-            must=[FieldCondition(key="source_path", match=MatchValue(value=source_path))]
-        ),
-    )
+    try:
+        client.delete(
+            collection_name=name,
+            points_selector=Filter(
+                must=[FieldCondition(key="source_path", match=MatchValue(value=source_path))]
+            ),
+        )
+    except (UnexpectedResponse, ResponseHandlingException) as exc:
+        raise VectorStoreUnavailable(f"delete from {name!r} failed: {exc}") from exc
 
 
 def count_by_source_path(client: QdrantClient, profile: VaultProfile, source_path: str) -> int:
@@ -191,10 +215,13 @@ def count_by_source_path(client: QdrantClient, profile: VaultProfile, source_pat
     name = _collection_name(profile)
     if _get_collection_or_none(client, name) is None:
         return 0
-    result = client.count(
-        collection_name=name,
-        count_filter=Filter(must=[FieldCondition(key="source_path", match=MatchValue(value=source_path))]),
-    )
+    try:
+        result = client.count(
+            collection_name=name,
+            count_filter=Filter(must=[FieldCondition(key="source_path", match=MatchValue(value=source_path))]),
+        )
+    except (UnexpectedResponse, ResponseHandlingException) as exc:
+        raise VectorStoreUnavailable(f"count against {name!r} failed: {exc}") from exc
     return result.count
 
 

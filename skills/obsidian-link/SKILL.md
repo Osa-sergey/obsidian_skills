@@ -89,5 +89,6 @@ or assigns a block id; it does not rewrite existing sentences.
   and `check-existing` both work off real wikilinks/frontmatter-links only.
   A "these seem related but nothing links them" observation comes from
   `obsidian-search`/`obsidian-context`, not from this skill.
-- It doesn't call `obsidian-index-sync` (skill 18, not built) after an
-  applied change - say so rather than implying the index is current.
+- It doesn't call `obsidian-index-sync` automatically after an applied
+  change - run `obsidian-index-sync` on the modified path or report
+  `index_dirty` rather than implying the index is current.

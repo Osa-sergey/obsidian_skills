@@ -195,8 +195,15 @@ def cmd_full(args, profile: VaultProfile) -> int:
 
 
 def cmd_status(args, profile: VaultProfile) -> int:
-    client = vs.get_client(profile)
-    rows = [{"source_path": p, "vectors": vs.count_by_source_path(client, profile, p)} for p in args.paths]
+    try:
+        with vs.open_client(profile) as client:
+            rows = [{"source_path": p, "vectors": vs.count_by_source_path(client, profile, p)} for p in args.paths]
+    except vs.VectorStoreUnavailable as exc:
+        if args.format == "json":
+            print(json.dumps({"error": f"vectorstore_unavailable: {exc}", "results": []}, ensure_ascii=False, indent=2))
+        else:
+            print(f"error: vectorstore_unavailable: {exc}", file=sys.stderr)
+        return 1
     if args.format == "json":
         print(json.dumps(rows, ensure_ascii=False, indent=2))
     else:

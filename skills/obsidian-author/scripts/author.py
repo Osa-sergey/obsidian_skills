@@ -150,8 +150,8 @@ def cmd_new(args, profile: VaultProfile) -> int:
     print(json.dumps(record.to_dict(), ensure_ascii=False, indent=2, default=str))
     if record.status == "applied":
         print(
-            f"\nWritten: {rel_path}\nindex_dirty: obsidian-index-sync (skill 18) is not built in this "
-            "project yet - the semantic index, if any, does not know about this file.",
+            f"\nWritten: {rel_path}\nindex_dirty: run obsidian-index-sync on {rel_path} - "
+            "this script does not update the semantic index automatically.",
             file=sys.stderr,
         )
     return 0 if record.status == "applied" else 1

@@ -301,6 +301,19 @@ def cmd_validate(args, profile) -> int:
     if not full.is_file():
         print(json.dumps({"path": args.path, "error": "not_found"}, ensure_ascii=False, indent=2, default=str))
         return 1
+    if full.suffix.lower() != ".canvas":
+        paired_rel = PurePosixPath(args.path).with_suffix(".canvas").as_posix()
+        has_paired = (Path(profile.vault_path) / paired_rel).is_file()
+        msg = (
+            f"expected a .canvas file, got {full.suffix or '(no extension)'!r} "
+            "(obsidian-hub validate checks JSON Canvas files, not Markdown)"
+        )
+        payload = {"path": args.path, "error": msg}
+        if has_paired:
+            payload["error"] = f"{msg}; pass '{paired_rel}' instead"
+            payload["suggested_path"] = paired_rel
+        print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
+        return 1
     parsed = cv.parse_canvas(full.read_text(encoding="utf-8"))
     if parsed.error:
         print(json.dumps({"path": args.path, "error": parsed.error}, ensure_ascii=False, indent=2, default=str))

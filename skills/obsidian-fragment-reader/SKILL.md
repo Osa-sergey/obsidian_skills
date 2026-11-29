@@ -91,8 +91,9 @@ addressed the normal way.
   - check that first if it matters (or use a skill that already does,
   like `obsidian-search`, which never surfaces an out-of-scope path in
   the first place).
-- It doesn't resolve a RAPTOR node address - skill 13/18 (semantic
-  search / index) aren't built in this project yet, so there is no vector
-  index to resolve against. Every read here re-parses the live Markdown,
-  which is also why there's no `stale_address` state: an address is never
-  cached, so it can't go stale.
+- It doesn't look up a RAPTOR `node_id` directly - resolve semantic hits
+  into `source_path` + `heading_path` / `line_range` via
+  `obsidian-semantic-search` (or `obsidian-retrieve`) first, then pass
+  that address here. Every read re-parses the live Markdown, which is
+  also why there's no `stale_address` state: an address is never cached,
+  so it can't go stale.

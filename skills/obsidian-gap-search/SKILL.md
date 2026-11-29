@@ -111,8 +111,8 @@ complete, standalone result on its own.
 - It doesn't decide *which* gaps are worth pursuing beyond what
   `validate-plan` can check mechanically - significance, research-question
   framing, and query wording stay your judgment.
-- It doesn't resolve RAPTOR-level "semantic" coverage - skill 13 isn't
-  built in this project; coverage checking here is Omnisearch/structural
-  only, so a genuinely paraphrased treatment of a topic with no shared
-  vocabulary can still look like a gap. Say so as a limitation rather than
-  presenting `missing` with high confidence when the check was shallow.
+- `check-coverage` checks Omnisearch/lexical coverage only - pair it
+  with `obsidian-semantic-search` or `obsidian-retrieve` when a topic
+  may be covered under different wording, or state the lexical-only
+  limitation rather than presenting `missing` with high confidence when
+  the check was shallow.

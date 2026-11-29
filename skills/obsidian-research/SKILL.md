@@ -25,14 +25,17 @@ doesn't actually exist, spotting when two notes cite the same primary
 source, and rendering your findings into the vault's fixed note structure.
 Use it for that; do the reading and reasoning yourself.
 
-## Skills 14–17 (`obsidian-retrieve`, `obsidian-fragment-reader`,
-`obsidian-evidence`, `obsidian-qa`) are not built in this project yet.
-Until they exist, this skill assembles its own material directly:
+## How to assemble material
 
-1. **Find candidates** — call `obsidian-search`
-   (`~/.claude/skills/obsidian-search/scripts/search.py`) for the
+Use `obsidian-retrieve` (`--mode deep`) + `obsidian-evidence` when the
+hybrid retrieval stack is available, or combine `obsidian-search` +
+`obsidian-context` + `obsidian-fragment-reader` directly:
+
+1. **Find candidates** — call `obsidian-retrieve` (or `obsidian-search`
+   at `~/.claude/skills/obsidian-search/scripts/search.py`) for the
    question's key terms, `--mode deep`.
-2. **Gather their neighborhood** — call `obsidian-context`
+2. **Gather their neighborhood** — `obsidian-retrieve --mode deep`
+   already expands graph neighbors; otherwise call `obsidian-context`
    (`~/.claude/skills/obsidian-context/scripts/context.py`) from the
    strongest candidates, `--mode deep`, to catch related notes that don't
    rank high on text search alone.
@@ -106,16 +109,14 @@ Until they exist, this skill assembles its own material directly:
   deep may use provided/local sources; the open web only when the user
   actually asked for it), say the research is vault-only and what that
   limits, instead of quietly narrowing the question. For gap-driven
-  external-search planning specifically, the normative skill is
-  `obsidian-gap-search` (§3.19) — not built in this project yet either;
-  until it exists, note candidate gaps in the research note's own "Пробелы"
-  section rather than fabricating a formal query plan.
+  external-search planning specifically, hand off to `obsidian-gap-search`
+  (§3.19) to produce and validate a formal query plan rather than
+  fabricating one ad hoc.
 - **Writing the note is not applying it to the vault's link/MOC structure.**
   `render --out` creates the research-note file itself (and only if it
   doesn't already exist, unless `--overwrite`). Linking it into a MOC,
   cross-linking it from related articles, or updating those articles is
-  `obsidian-link`/`obsidian-moc`/`obsidian-revise`'s job — not built in this
-  project yet. If a real file gets written to the vault, say so plainly and
-  flag that `obsidian-index-sync` (skill 18, also not built yet) has not
-  run, so any semantic index is stale until it does — never imply the
-  vault's search index is now up to date.
+  `obsidian-link`/`obsidian-moc`/`obsidian-revise`'s job. After writing a
+  real file to the vault, run `obsidian-index-sync` on it (or flag
+  `index_dirty` plainly if sync could not run) — never imply the vault's
+  search index is up to date without syncing.

@@ -49,11 +49,19 @@ def iter_vault_files(
 
 
 def build_basename_index(vault_path: Path, scope: ScopeConfig) -> Dict[str, List[str]]:
-    """normalized stem (no extension) -> [vault-relative .md paths]."""
+    """Lookup index for bare wikilinks across folders.
+
+    Markdown notes (`.md`) are keyed by normalized stem without extension
+    (`[[Note]]` / `[[Note.md]]`); non-Markdown vault files in TEXT_EXTENSIONS
+    (`.canvas`, `.base`) are keyed by normalized filename *with* extension
+    (`[[HUB RAG.canvas]]`) so a paired `HUB_X.md` + `HUB_X.canvas` never
+    collides on a bare `[[HUB_X]]` link.
+    """
     index: Dict[str, List[str]] = {}
-    for rel in iter_vault_files(vault_path, scope, extensions={".md"}):
-        stem = PurePosixPath(rel).stem
-        key = normalize_basename(stem)
+    for rel in iter_vault_files(vault_path, scope, extensions=TEXT_EXTENSIONS):
+        p = PurePosixPath(rel)
+        key_src = p.stem if p.suffix.lower() == ".md" else p.name
+        key = normalize_basename(key_src)
         index.setdefault(key, []).append(rel)
     return index
 

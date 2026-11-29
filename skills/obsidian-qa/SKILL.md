@@ -8,11 +8,9 @@ description: Answer a precise question from a connected Obsidian vault at minima
 The narrow half of US-002: minimal reading, an answer, and a receipt for
 exactly what was read. Full spec: `docs/spec/skills/17-obsidian-qa.md`;
 narrow-mode budget in `docs/spec/defaults.md` blocks `C4`/`W4`. Runs from
-`~/.claude/skills/obsidian-qa/scripts/qa.py`. Skills 14/16
-(`obsidian-retrieve`/`obsidian-evidence`) aren't built in this project yet
-- this skill's own pipeline stands in for them, the same way
-`obsidian-research` and `obsidian-gap-search` already fill equivalent
-gaps elsewhere.
+`~/.claude/skills/obsidian-qa/scripts/qa.py`. Works either directly on top
+of `obsidian-search` + `obsidian-fragment-reader`, or alongside skills 14/16
+(`obsidian-retrieve` / `obsidian-evidence`).
 
 ## The pipeline
 

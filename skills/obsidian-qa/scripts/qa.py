@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """obsidian-qa: narrow QA and insight mining at minimal token cost.
 
-Implements spec passport 17-obsidian-qa.md (US-002). Skills 14/16
-(obsidian-retrieve/obsidian-evidence) are not built in this project yet,
-so this skill assembles its own narrow pipeline directly, the same way
-obsidian-research and obsidian-gap-search already fill equivalent gaps:
+Implements spec passport 17-obsidian-qa.md (US-002). Works alongside
+skills 14/16 (obsidian-retrieve/obsidian-evidence) or directly on top of
+the narrow search/fragment-reader pipeline:
 
     obsidian-search(mode=narrow) -> obsidian-context (only if a hit needs
     its neighbors) -> obsidian-fragment-reader for every addressed read ->

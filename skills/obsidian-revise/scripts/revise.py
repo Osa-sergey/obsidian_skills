@@ -85,8 +85,8 @@ def cmd_apply(args, profile) -> int:
     print(json.dumps(record.to_dict(), ensure_ascii=False, indent=2, default=str))
     if record.status == "applied":
         print(
-            "\nindex_dirty: obsidian-index-sync (skill 18) is not built in this project yet - "
-            "the semantic index, if any, does not reflect this change.",
+            f"\nindex_dirty: run obsidian-index-sync on {record.path} - "
+            "this script does not update the semantic index automatically.",
             file=sys.stderr,
         )
     elif record.status == "conflict":

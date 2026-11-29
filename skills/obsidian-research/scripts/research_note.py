@@ -8,8 +8,8 @@ approaches, deciding what is a genuine contradiction, what is missing, what
 to recommend - is Claude's job and stays out of this script on purpose (see
 SKILL.md). What belongs here is what a script can get right every time:
 
-  fragment   - read one addressed section of a vault note (heading-exact,
-               not semantic - skill 13/RAPTOR does not exist yet).
+  fragment   - read one addressed section of a vault note (heading-exact;
+               for semantic lookup use obsidian-semantic-search / obsidian-retrieve).
   validate   - check a claim -> evidence map against the live vault before
                it ships: does the cited path/heading actually exist? This
                is the mechanical half of foundation.md §2.3 rule 5 ("не
@@ -257,8 +257,8 @@ def cmd_render(args, profile) -> int:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(note, encoding="utf-8")
         print(f"written: {args.out} ({len(note)} chars)")
-        print("Напоминание: после реальной записи в vault вызвать obsidian-index-sync "
-              "(skill 18, ещё не реализован в этом проекте) — иначе явно отметить index_dirty.")
+        print(f"index_dirty: после реальной записи в vault вызвать obsidian-index-sync для {args.out} — "
+              "этот скрипт не обновляет семантический индекс автоматически.")
     else:
         print(note)
     return 0

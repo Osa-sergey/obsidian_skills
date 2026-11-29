@@ -1,14 +1,12 @@
 """Markdown parsing: frontmatter, headings, paragraphs, wikilinks, fragments.
 
-This is the "addressed reading" primitive the spec keeps assuming exists
+This is the "addressed reading" primitive the spec builds on
 (foundation.md §2.6, algorithms.md §2 "Индексация Markdown и fragment
-reader", ADR-0001). Skills 13-18 (RAPTOR/semantic search/index-sync) are not
-built yet, so there is no vector index to resolve an address - this module
-is the direct, always-correct fallback: it re-parses the live Markdown file
-by heading boundaries every time. That matches invariant #1 in CLAUDE.md
-("Исходный Markdown — источник истины") by construction, at the cost of not
-scaling to semantic ("close in meaning") lookups - that gap is exactly what
-skill 13 will add on top of this later, not replace.
+reader", ADR-0001). Every addressed read re-parses the live Markdown file
+by heading boundaries directly. That matches invariant #1 in CLAUDE.md
+("Исходный Markdown — источник истины") by construction: skills 13-18
+(RAPTOR/semantic search/index-sync) layer semantic pointers on top of this
+module rather than replacing live Markdown reads.
 
 Heading boundaries take priority over blind token chunking (defaults.md
 §11 "Unit"), and a fenced code block or callout is never split by a blank

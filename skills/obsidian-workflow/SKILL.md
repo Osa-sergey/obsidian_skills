@@ -21,28 +21,27 @@ python3 ~/.claude/skills/obsidian-workflow/scripts/workflow.py list-skills
 ```
 
 The roster keeps growing; don't assume a skill from the spec's full list
-of 19 exists just because it's named below. As of this writing, skills
-14 (`obsidian-retrieve`), 16 (`obsidian-evidence`), 17 (`obsidian-qa`), 18
-(`obsidian-index-sync`), 11-13 (`obsidian-query`/`-query-builder`/
-`-semantic-search`) are **not built** - every route below says what
-stands in for them today, and none of them should be name-dropped in a
-final report as if they ran.
+of 19 exists just because it's named below. As of this writing, 17/19
+skills are built and only skills 11-12 (`obsidian-query` /
+`obsidian-query-builder`) are **not built** - verify with `list-skills`
+before promising any step, and never name-drop an unbuilt skill in a
+final report as if it ran.
 
 ## Three request shapes, three routes
 
 **Narrow QA** ("what does X do", "where do I already have a note about
-Y") - no `obsidian-qa` yet, so compose the answer yourself from what you
-actually read:
+Y"):
 
 ```
-obsidian-search → [obsidian-context if the first hit needs neighbors] → obsidian-fragment-reader → your own cited answer
+obsidian-retrieve(narrow) [or obsidian-search + obsidian-context] → obsidian-fragment-reader / obsidian-evidence → obsidian-qa
 ```
 
 **Deep research and knowledge development** ("research X and write it
 up", "find what's missing on Y") - the common, multi-step case:
 
 ```
-obsidian-search(deep) + obsidian-context(deep)      # in place of obsidian-retrieve, not built
+obsidian-retrieve(deep) [or obsidian-search(deep) + obsidian-context(deep)]
+  → obsidian-evidence                                # deduplicated, verified source fragments
   → obsidian-gap-search                              # only when the goal is finding under-covered questions
       → (external research authorized?) obsidian-research on the validated query plan
   → obsidian-research                                # synthesis over what was actually read
@@ -50,6 +49,7 @@ obsidian-search(deep) + obsidian-context(deep)      # in place of obsidian-retri
   → obsidian-link + obsidian-metadata                 # cross-links and schema-consistent frontmatter
   → obsidian-moc                                      # file the result into the right map(s)
   → obsidian-hub                                       # only if this changes a work/learning route, not every time
+  → obsidian-index-sync                               # mandatory resync for every applied write (CLAUDE.md invariant 6)
 ```
 
 The placement decision (existing vs. new, which MOC, whether the HUB's
@@ -83,8 +83,10 @@ didn't**: a single `conflict` or `error` record flips `all_ok` to false
 and the Markdown report prints an explicit "пакет не полностью применён"
 warning (acceptance.md: "Отчёт не объявляет весь пакет готовым"). It also
 always reports `index_dirty: true` the moment any record is `applied`,
-since `obsidian-index-sync` (skill 18) doesn't exist yet - carry that
-warning into whatever you tell the user, don't quietly drop it.
+because a bare `ChangeRecord` cannot prove whether `obsidian-index-sync`
+already ran - invoke `obsidian-index-sync` for every applied path and
+report its actual outcome, or carry the `index_dirty` warning into what
+you tell the user.
 
 ## What this skill does not do
 
@@ -96,7 +98,7 @@ warning into whatever you tell the user, don't quietly drop it.
   (W3), informed by what the called skills actually returned.
 - It doesn't run automatically on a schedule or in response to a vault
   change (W6) - every workflow run is an explicit request.
-- It doesn't call `obsidian-index-sync` itself, because it doesn't exist
-  in this project yet - `summarize-run`'s `index_dirty` flag is the
-  closest honest substitute: a clear signal to carry into the final
-  report, not a fix.
+- It doesn't call `obsidian-index-sync` automatically - `summarize-run`'s
+  `index_dirty` flag is an explicit reminder to invoke
+  `obsidian-index-sync` on every applied path (CLAUDE.md invariant 6)
+  and report its actual result rather than assuming the index is current.

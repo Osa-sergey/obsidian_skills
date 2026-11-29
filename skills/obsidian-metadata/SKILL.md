@@ -79,5 +79,6 @@ overwrite.
   vault - M1 requires additive-only schema changes; a real conflict (this
   vault's `status` field means something different than the default
   vocabulary assumes) gets flagged for a human decision, not auto-resolved.
-- It doesn't call `obsidian-index-sync` (skill 18, not built) after an
-  applied change - say so rather than implying the index is current.
+- It doesn't call `obsidian-index-sync` automatically after an applied
+  change - run `obsidian-index-sync` on the modified path or report
+  `index_dirty` rather than implying the index is current.

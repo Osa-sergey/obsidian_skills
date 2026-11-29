@@ -222,8 +222,11 @@ def cmd_new(args, profile) -> int:
     record = p.apply_patch(profile.vault_path, patch)
     print(json.dumps(record.to_dict(), ensure_ascii=False, indent=2, default=str))
     if record.status == "applied":
-        print(f"\nWritten: {rel_path}\nindex_dirty: obsidian-index-sync (skill 18) is not built yet.",
-              file=sys.stderr)
+        print(
+            f"\nWritten: {rel_path}\nindex_dirty: run obsidian-index-sync on {rel_path} - "
+            "this script does not update the semantic index automatically.",
+            file=sys.stderr,
+        )
     return 0 if record.status == "applied" else 1
 
 
@@ -241,7 +244,12 @@ def _apply_or_preview(vault_path, patches: List[p.Patch], apply: bool) -> int:
         print(json.dumps(rec.to_dict(), ensure_ascii=False, indent=2, default=str))
         ok = ok and rec.status in ("applied", "unchanged")
     if ok:
-        print("\nindex_dirty: obsidian-index-sync (skill 18) is not built yet.", file=sys.stderr)
+        applied_paths = ", ".join(pt.path for pt in patches)
+        print(
+            f"\nindex_dirty: run obsidian-index-sync on {applied_paths} - "
+            "this script does not update the semantic index automatically.",
+            file=sys.stderr,
+        )
     return 0 if ok else 1
 
 

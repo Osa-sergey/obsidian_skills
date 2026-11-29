@@ -116,6 +116,7 @@ check before deciding.
 - It doesn't build the HUB Canvas view of a topic - `obsidian-moc`
   produces the hierarchical map; `obsidian-hub` builds the visual
   work/learning route that *selects from* several MOCs and articles.
-- It doesn't call `obsidian-index-sync` (skill 18, not built) after a
-  write - every applied change says so; pass that on rather than implying
-  the vault's search index now reflects it.
+- It doesn't call `obsidian-index-sync` automatically after a write -
+  every applied change prints `index_dirty` on stderr; run
+  `obsidian-index-sync` on the modified paths or pass that flag on
+  rather than implying the vault's search index now reflects it.
